@@ -8,9 +8,9 @@
 # https://screenforge.studio/changelog/feed.xml every six hours and bumps this
 # cask when the feed lists a newer version.
 cask "screenforge" do
-  version "0.1.70"
-  sha256 arm:          "baac4f2f7b8072d61f6b276d1ec51de9daf20ba3983acebc1ed2946bcd67a7c1",
-         x86_64_linux: "996f5d695569f1da0c1dd04f9352ae2d8858d181dd3239ff17039b97eb1695ce"
+  version "0.1.71"
+  sha256 arm:          "b5154b45945844d5e6bde2814a45afef54cc8c37da8c8f76f20452824e449507",
+         x86_64_linux: "fe07d53168cec694c2a961f00ad4c9c58cf49d9830dfd4a6cd5aea94b2400f8c"
 
   on_macos do
     url "https://dl.screenforge.studio/v#{version}/ScreenForge-#{version}.dmg"
