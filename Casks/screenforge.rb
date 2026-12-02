@@ -29,8 +29,61 @@ cask "screenforge" do
     binary "ScreenForge/screenforge"
     binary "ScreenForge/sf", target: "screenforge-cli"
 
-    # Printed only when this machine lacks something the binaries load. When
-    # ldd or ldconfig cannot be read, every requirement is listed.
+    # libpipewire-0.3.so.0 is a hard DT_NEEDED with no RPATH, and `brew shellenv`
+    # does not set LD_LIBRARY_PATH, so `depends_on formula: "pipewire"` would
+    # install the formula but the bundled binary still would not find the
+    # library. The .deb depends on the system client lib, which talks to the
+    # session PipeWire daemon. Fail the install with the exact apt/dnf command
+    # instead of only a caveat, which is easy to miss.
+    # Homebrew 7 prefers preflight_steps, but that stanza cannot run a library
+    # check (generated_script is written after preflight_steps). A Ruby
+    # preflight block is still allowed in a third-party tap.
+    preflight do
+      so_packages = {
+        "libgtk-3.so.0"        => { apt: "libgtk-3-0t64", dnf: "gtk3" },
+        "libasound.so.2"       => { apt: "libasound2t64", dnf: "alsa-lib" },
+        "libpipewire-0.3.so.0" => { apt: "libpipewire-0.3-0t64", dnf: "pipewire-libs" },
+        "libXtst.so.6"         => { apt: "libxtst6", dnf: "libXtst" },
+        "libxkbcommon.so.0"    => { apt: "libxkbcommon0", dnf: "libxkbcommon" },
+      }
+      lines = []
+
+      glibc = ::Utils.popen_read("/usr/bin/ldd", "--version")[/ (\d+\.\d+)/, 1] if File.executable?("/usr/bin/ldd")
+      if glibc.nil? || Version.new(glibc) < "2.39"
+        found = glibc ? "; this system has #{glibc}" : ""
+        lines << "ScreenForge needs glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40)#{found}."
+      end
+
+      missing = []
+      staged_bin = staged_path/"ScreenForge/screenforge"
+      if File.executable?("/usr/bin/ldd") && staged_bin.exist?
+        ldd_out = ::Utils.popen_read("/usr/bin/ldd", staged_bin.to_s)
+        missing = ldd_out.scan(/^\s*(\S+) => not found/).flatten
+      elsif File.executable?("/sbin/ldconfig")
+        cache = ::Utils.popen_read("/sbin/ldconfig", "-p")
+        present = cache.scan(/^\s*(\S+) \(/).flatten
+        missing = so_packages.keys - present
+      end
+
+      if missing.any?
+        apt = missing.filter_map { |so| so_packages.dig(so, :apt) }.uniq
+        dnf = missing.filter_map { |so| so_packages.dig(so, :dnf) }.uniq
+        lines << "ScreenForge cannot start without #{missing.join(", ")}."
+        if apt.any?
+          lines << "On Debian or Ubuntu:"
+          lines << "  sudo apt install #{apt.join(" ")}"
+        end
+        if dnf.any?
+          lines << "On Fedora:"
+          lines << "  sudo dnf install #{dnf.join(" ")}"
+        end
+      end
+
+      odie lines.join("\n") if lines.any?
+    end
+
+    # Printed on `brew info` when this machine lacks something the binaries
+    # load. When ldd or ldconfig cannot be read, every requirement is listed.
     caveats do
       packages = {
         "libgtk-3.so.0"        => "libgtk-3-0t64",
