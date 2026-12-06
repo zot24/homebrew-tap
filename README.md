@@ -11,7 +11,7 @@ brew tap zot24/tap
 | Name | Command | What it is |
 | --- | --- | --- |
 | mercator | `brew install mercator` | Cartography for your local development landscape |
-| simon | `brew install simon` | System monitor that groups processes into apps |
+| simon | `brew install simon` | System monitor that groups processes into apps and tracks AI agent usage (`simon`, `simond`, `simon-mcp`) |
 | cadence | `brew install --cask cadence` | Menu-bar control plane for scheduled jobs |
 | dewey | `brew install --cask dewey` | Native macOS control panel for an llm-wiki hub |
 | moshi-desktop | `brew install --cask moshi-desktop` | Native desktop client for Moshi |
