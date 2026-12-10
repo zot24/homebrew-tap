@@ -15,7 +15,11 @@ brew tap zot24/tap
 | cadence | `brew install --cask cadence` | Menu-bar control plane for scheduled jobs |
 | dewey | `brew install --cask dewey` | Native macOS control panel for an llm-wiki hub |
 | moshi-desktop | `brew install --cask moshi-desktop` | Native desktop client for Moshi |
-| screenforge | `brew install --cask screenforge` | Screen recorder and timeline editor |
 | simon-menubar | `brew install --cask simon-menubar` | Menu-bar system monitor |
 
-ScreenForge installs the signed builds published at [dl.screenforge.studio](https://dl.screenforge.studio). `.github/workflows/screenforge.yml` checks the [changelog feed](https://screenforge.studio/changelog/feed.xml) every six hours and bumps the cask when a newer version is published.
+ScreenForge moved to its own tap, [screenforgestudio/homebrew-tap](https://github.com/screenforgestudio/homebrew-tap). `tap_migrations.json` points `screenforge` there, and Homebrew asks you to `brew trust screenforgestudio/tap` the first time it follows the redirect. To move an existing install in one step:
+
+```bash
+brew uninstall --cask screenforge
+brew install --cask screenforgestudio/tap/screenforge
+```
